@@ -1,0 +1,150 @@
+Ques:-
+
+To test resilience and recreation behavior in Terraform, the DevOps team needs to demonstrate the use of the -replace option to forcefully recreate an EC2 instance without changing its configuration. Please complete the following tasks:
+
+1. Use the Terraform CLI -replace option to destroy and recreate the EC2 instance devops-ec2, even though the configuration remains unchanged.
+
+2. Ensure that the instance is recreated successfully
+
+Notes:
+The new instance created using the -replace option should have a different instance ID than the previously provisioned instance.
+The Terraform working directory is /home/bob/terraform.
+Right-click under the EXPLORER section in VS Code and select Open in Integrated Terminal to launch the terminal.
+Before submitting the task, ensure that terraform plan returns No changes. Your infrastructure matches the configuration.
+
+
+
+
+Soln:-
+
+Step 1:- Navigate to your Terraform working directory
+
+cd /home/bob/terraform
+
+
+
+Step 2:- Verify the provider.tf file with the following content:
+
+terraform {
+  required_providers {
+    aws = {
+      source = "hashicorp/aws"
+      version = "5.91.0"
+    }
+  }
+}
+
+provider "aws" {
+  region                      = "us-east-1"
+  skip_credentials_validation = true
+  skip_requesting_account_id  = true
+  s3_use_path_style = true
+
+endpoints {
+    ec2            = "http://aws:4566"
+    apigateway     = "http://aws:4566"
+    cloudformation = "http://aws:4566"
+    cloudwatch     = "http://aws:4566"
+    dynamodb       = "http://aws:4566"
+    es             = "http://aws:4566"
+    firehose       = "http://aws:4566"
+    iam            = "http://aws:4566"
+    kinesis        = "http://aws:4566"
+    lambda         = "http://aws:4566"
+    route53        = "http://aws:4566"
+    redshift       = "http://aws:4566"
+    s3             = "http://aws:4566"
+    secretsmanager = "http://aws:4566"
+    ses            = "http://aws:4566"
+    sns            = "http://aws:4566"
+    sqs            = "http://aws:4566"
+    ssm            = "http://aws:4566"
+    stepfunctions  = "http://aws:4566"
+    sts            = "http://aws:4566"
+    rds            = "http://aws:4566"
+  }
+}
+
+
+
+Step 3: Verify the existing "main.tf" file
+
+resource "aws_instance" "web_server" {
+  ami           = var.ami_id
+  instance_type = var.instance_type
+
+  tags = {
+    Name = var.instance_name
+  }
+}
+
+
+
+Step 4: Verify the existing "outputs.tf" file
+
+output "instance_id" {
+  value = aws_instance.web_server.id
+}
+
+
+
+Step 5: Verify the existing "variables.tf" file
+
+variable "ami_id" {
+  description = "AMI ID to use"
+  type        = string
+}
+
+variable "instance_type" {
+  description = "Instance type"
+  type        = string
+  default     = "t2.micro"
+}
+
+variable "instance_name" {
+  description = "EC2 instance name"
+  type        = string
+}
+
+
+
+Step 6: Verify the existing "terraform.tfvars" file
+
+ami_id         = "ami-0c55b159cbfafe1f0"
+instance_name  = "devops-ec2"
+
+
+
+Step 7: Initialize Terraform in the directory
+	
+terraform init
+
+
+
+Step 8:- Plan the configuration in the directory
+
+terraform plan 
+
+(You should see No changes after running if the EC2 instance is already provisioned and matches the configuration)
+
+
+
+Step 9: Use "-replace" to Force Recreation of the EC2 instance
+
+terraform apply -replace="aws_instance.web_server" --auto-approve
+
+(This tells Terraform to destroy and recreate the resource aws_instance.web_server (your devops-ec2)
+
+
+
+Step 10: Confirm New Instance ID (After apply completes, Terraform will output the new instance ID (from outputs.tf))
+
+Compare the new instance ID with the previous instance ID — it should be different, proving recreation.
+
+
+
+Step 11: Verify No Further Changes
+
+terraform plan
+
+(Otuput should be now: No changes. Your infrastructure matches the configuration.)
